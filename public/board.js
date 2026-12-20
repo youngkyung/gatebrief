@@ -52,7 +52,7 @@ function epoch(iso) {
   return Date.parse(iso)
 }
 const code = (x) => (typeof x === 'string' && /^[A-Z0-9]{1,5}$/.test(x) ? x : null)
-const statuses = ['scheduled', 'delayed', 'cancelled', 'departed', 'arrived']
+const statuses = ['posted', 'scheduled', 'delayed', 'cancelled', 'departed', 'arrived']
 export function validTicket(t) {
   if (!t || !Number.isFinite(epoch(t.scheduled)) || epoch(t.scheduled) % minute !== 0)
     return false
@@ -96,6 +96,19 @@ export function reconcile(t, rows, now, previous = null) {
     if (!statuses.includes(r.status)) return null
     if (['cancelled', 'departed', 'arrived'].includes(r.status))
       return { kind: r.status, gate: null, terminal: null, time: null, reported: newest }
+    if (
+      r.status === 'posted' &&
+      t.source === 'oslo' &&
+      r.estimated === null &&
+      epoch(t.scheduled) > now
+    )
+      return {
+        kind: 'posted',
+        gate: code(r.gate),
+        terminal: null,
+        reported: newest,
+        time: null,
+      }
     const time = epoch(r.estimated)
     if (
       !Number.isFinite(time) ||
@@ -143,7 +156,24 @@ const plural = (n) => (n === 1 ? ' minute' : ' minutes')
 export function explain(t, board, topic, now) {
   const original = epoch(t.scheduled),
     booked = clock(original, t.zone)
-  const zone = t.zone === 'America/New_York' ? 'New York time' : 'departure airport time'
+  const oslo = t.source === 'oslo'
+  const zone = oslo
+    ? 'Oslo time'
+    : t.zone === 'America/New_York'
+      ? 'New York time'
+      : 'departure airport time'
+  if (oslo && topic === 'ticket')
+    return (
+      'The published schedule for ' +
+      speakCode(t.flight) +
+      ' is ' +
+      spokenDay(original, t) +
+      ', ' +
+      booked +
+      ', Oslo time.'
+    )
+  if (oslo && topic === 'help')
+    return 'Ask for the departure time, the gate, or how recent the airport board is.'
   if (topic === 'ticket')
     return (
       'Your ticket for ' +
@@ -172,7 +202,7 @@ export function explain(t, board, topic, now) {
     return 'This flight has already ' + board.kind + '.'
   if (topic === 'boarding')
     return 'A delay does not guarantee extra boarding time. I have no boarding deadline. Please check with the airline.'
-  if (board.kind !== 'current') {
+  if (board.kind !== 'current' && board.kind !== 'posted') {
     const problem = {
       stale: 'The last update is at least fifteen minutes old.',
       conflict: 'Two reports disagree.',
@@ -180,16 +210,18 @@ export function explain(t, board, topic, now) {
     }
     return (
       (problem[board.kind] || 'I cannot verify a matching update.') +
-      ' Please check the airport board. Say ticket for the printed details.'
+      (oslo
+        ? ' Please check the airport board.'
+        : ' Please check the airport board. Say ticket for the printed details.')
     )
   }
   const { delta, time, gate, terminal, reported } = board
   if (topic === 'evidence') {
     const age = Math.floor((now - reported) / minute)
     return (
-      'The matching departure report is ' +
+      (oslo ? 'The Avinor airport board was updated ' : 'The matching departure report is ') +
       (age ? age + plural(age) : 'less than one minute') +
-      ' old. It was issued at ' +
+      (oslo ? ' ago, at ' : ' old. It was issued at ') +
       clock(reported, t.zone) +
       ', ' +
       zone +
@@ -205,7 +237,18 @@ export function explain(t, board, topic, now) {
         : '')
     )
   }
-  const day = spokenDay(time, t) === spokenDay(original, t) ? '' : spokenDay(time, t) + ', '
+  if (board.kind === 'posted')
+    return (
+      'The scheduled departure is ' +
+      spokenDay(original, t) +
+      ', ' +
+      booked +
+      ', Oslo time. There is no separate estimate yet.'
+    )
+  if (oslo && delta === 0)
+    return 'The board still shows ' + booked + ' on ' + spokenDay(time, t) + ', Oslo time.'
+  const day =
+    !oslo && spokenDay(time, t) === spokenDay(original, t) ? '' : spokenDay(time, t) + ', '
   if (delta === 0) return 'Still on time for ' + booked + ', ' + zone + '.'
   return (
     Math.abs(delta) +

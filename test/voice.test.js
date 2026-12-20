@@ -7,6 +7,7 @@ import hooks from 'twilio/lib/webhooks/webhooks.js'
 import handler from '../worker.js'
 
 const env = {
+  OSLO_LIVE: '0',
   PUBLIC_ORIGIN: 'https://127.0.0.1',
   TWILIO_AUTH_TOKEN: randomBytes(24).toString('hex'),
   TWILIO_NUMBER: '+12025550123',

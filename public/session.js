@@ -6,9 +6,16 @@ export const greeting =
 // Never imply that a request for a different flight matched this single-flight line.
 function spokenIntent(raw, t) {
   if (typeof raw !== 'string' || raw.length > 350) return 'help'
-  const normalized = raw.toUpperCase().replace(/\b([A-Z])\s+([A-Z])\s+(\d)/g, '$1$2$3')
-  const flights = [...normalized.matchAll(/\b([A-Z]{2})[ -]?(\d{1,4})\b/g)].filter(
-    ([_, prefix]) =>
+  const normalized = raw
+    .toUpperCase()
+    .replace(/\b([A-Z])\s+([A-Z])\s+(\d)/g, '$1$2$3')
+    .replace(
+      /\b([A-Z][A-Z0-9]|\d[A-Z])[ -]?(\d(?:[ -]?\d){1,3})\b/g,
+      (_, prefix, n) => prefix + n.replace(/[ -]/g, ''),
+    )
+  const flights = [...normalized.matchAll(/\b([A-Z][A-Z0-9]|\d[A-Z])[ -]?(\d{1,4})\b/g)].filter(
+    ([_, prefix, num]) =>
+      !(/[0-9]$/.test(prefix) && num.length < 3 && /GATE|TERMINAL|STAND/.test(normalized)) &&
       !['AT', 'BY', 'IN', 'MY', 'IS', 'OF', 'TO', 'ON', 'AM', 'PM', 'IT', 'OR'].includes(
         prefix,
       ),
@@ -16,10 +23,10 @@ function spokenIntent(raw, t) {
   const numbers = [...normalized.matchAll(/\bFLIGHT (?:NUMBER )?(\d{1,4})\b/g)]
   if (
     flights.some(([, prefix, num]) => prefix + num !== t.flight) ||
-    numbers.some(([, num]) => num !== t.flight.match(/\d+$/)?.[0])
+    numbers.some(([, num]) => num !== t.flight.slice(2))
   )
     return 'unsupported'
-  return intent(normalized.replaceAll(/\b[A-Z]{2}[ -]?\d{1,4}\b/g, ' flight '))
+  return intent(normalized.replaceAll(/\b(?:[A-Z][A-Z0-9]|\d[A-Z])[ -]?\d{1,4}\b/g, ' flight '))
 }
 export class Session {
   constructor({ trip = ticket, read, now } = {}) {
@@ -61,7 +68,11 @@ export class Session {
       }
     }
     let rows = []
-    if (!['help', 'unsupported', 'ticket', 'boarding'].includes(topic) || this.demo) {
+    if (
+      !['help', 'unsupported', 'ticket', 'boarding'].includes(topic) ||
+      this.demo ||
+      this.trip.source === 'oslo'
+    ) {
       try {
         rows = await this.read(controller.signal)
       } catch {

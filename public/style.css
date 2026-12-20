@@ -457,3 +457,96 @@ footer {
     font-size: 24px;
   }
 }
+[hidden] {
+  display: none !important;
+}
+#modes {
+  display: flex;
+  border: 1px solid var(--line);
+  border-radius: 32px;
+  padding: 3px;
+  gap: 3px;
+  background: white;
+}
+#modes button {
+  border-color: transparent;
+  color: var(--dim);
+  font-size: 14px;
+  font-weight: 550;
+}
+#modes button[aria-pressed='true'] {
+  background: var(--ink);
+  color: white;
+}
+#attribution {
+  color: var(--accent);
+  font-size: 14px;
+  text-underline-offset: 3px;
+  width: fit-content;
+}
+#reportAt strong {
+  font-size: 20px;
+  line-height: 1.55;
+}
+#report {
+  flex: 0 1 360px;
+}
+#next {
+  flex-shrink: 0;
+}
+.related {
+  display: block;
+  margin-top: 5px;
+}
+footer a {
+  color: #16573e;
+  font-weight: 650;
+  text-underline-offset: 2px;
+}
+button:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+@media (max-width: 600px) {
+  #modes button {
+    font-size: 12px;
+    padding: 9px 8px;
+  }
+  .brand {
+    font-size: 19px;
+    gap: 6px;
+  }
+  .brand img {
+    width: 27px;
+    height: 27px;
+  }
+  #reportAt strong {
+    font-size: 17px;
+  }
+  #attribution {
+    font-size: 13px;
+  }
+  .kicker,
+  .badge {
+    font-size: 11px;
+    letter-spacing: 0.8px;
+  }
+  #report {
+    flex: 1;
+  }
+  .ribbon strong {
+    max-width: 65%;
+  }
+}
+@media (max-width: 408px) {
+  header {
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+  #modes {
+    width: 100%;
+  }
+  #modes button {
+    flex: 1;
+  }
+}

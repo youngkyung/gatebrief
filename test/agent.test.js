@@ -200,7 +200,7 @@ test('Board adapter refreshes from fixed HTTPS source without caller data', asyn
   })
   const fn = t.mock.method(globalThis, 'fetch', async (url, opt) => {
     assert.equal(String(url), 'https://demo.example/public')
-    assert.equal(opt.redirect, 'error')
+    assert.equal(opt.redirect, 'manual')
     assert.equal(opt.body, undefined)
     return Response.json([live])
   })

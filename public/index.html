@@ -14,16 +14,19 @@
       <a href="./" class="brand"
         ><img src="./mark.svg" width="36" height="36" alt="" />GateBrief</a
       >
-      <span class="flag">Browser demo</span>
+      <div id="modes" aria-label="Data source" role="group">
+        <button type="button" id="oslo" aria-pressed="false">Oslo departures</button
+        ><button type="button" id="practice" aria-pressed="false">Sample cases</button>
+      </div>
     </header>
     <main>
       <div class="board">
         <div class="top">
-          <span class="kicker">Sample flight &nbsp; / &nbsp; GB 214</span
-          ><span class="badge">Jan 19</span>
+          <span id="flight" class="kicker">Departure board</span
+          ><span class="badge" id="stamp"></span>
         </div>
         <div class="route">
-          <h1><b>JFK</b><small>New York</small></h1>
+          <h1><b id="from">OSL</b><small id="fromCity">Oslo</small></h1>
           <svg aria-hidden="true" viewBox="0 0 180 48">
             <path d="M1 24H179" stroke="currentColor" stroke-dasharray="3 6" />
             <path
@@ -31,22 +34,32 @@
               d="m81 4 5 0 14 16h12q12 4 0 8h-12L86 44h-5l7-16H74l-6 6h-3l4-10-4-10h3l6 6h14Z"
             />
           </svg>
-          <h1><b>LAX</b><small>Los Angeles</small></h1>
+          <h1><b id="to">—</b><small id="toCity"></small></h1>
         </div>
         <div class="data old">
           <div>
-            <span>Printed departure</span><strong>11:40 PM</strong><span>Tue, Jan 19</span>
+            <span id="scheduledLabel">Scheduled</span><strong id="start">—</strong
+            ><span id="startDay"></span>
           </div>
-          <div><span>Gate</span><strong>B12</strong><span>Terminal 4</span></div>
+          <div id="oldGate" hidden>
+            <span>Gate</span><strong>B12</strong><span>Terminal 4</span>
+          </div>
+          <div id="reportAt">
+            <span>Board as of</span><strong id="asOf">—</strong><span id="issueDay"></span>
+          </div>
         </div>
         <div class="cut" aria-hidden="true"></div>
         <div class="data fresh">
           <div>
-            <span>Board estimate</span><strong id="time"></strong><span id="day"></span>
+            <span id="newLabel">Board estimate</span><strong id="time"></strong
+            ><span id="day"></span>
           </div>
           <div><span>Gate</span><strong id="gate"></strong><span id="terminal"></span></div>
         </div>
-        <div class="ribbon"><strong id="delay"></strong><span>New York time</span></div>
+        <div class="ribbon"><strong id="delay"></strong><span id="zone">Oslo time</span></div>
+        <a id="attribution" rel="noreferrer" href="https://www.avinor.no/" target="_blank"
+          >Flight data from Avinor.</a
+        >
       </div>
       <section>
         <div class="top">
@@ -56,7 +69,7 @@
         <div id="wave" aria-hidden="true"></div>
         <div class="response" aria-live="polite">
           <div id="asked"></div>
-          <p id="reply">Did your departure change? Ask about the time or gate.</p>
+          <p id="reply">Checking departures from Oslo…</p>
         </div>
         <div class="examples">
           <button>When do we leave?</button><button>What’s my gate?</button
@@ -87,19 +100,28 @@
           /><button class="send">Ask ↗</button>
         </form>
         <small id="hint"
-          >Use sample details only. Your browser may send microphone audio to its speech
-          provider.</small
+          >Keep booking and personal details private. Your browser may send microphone audio to
+          its speech provider.</small
         >
       </section>
       <div class="scenes">
-        <label for="report">Sample report</label>
-        <select id="report"></select
-        ><button id="next">Next report →</button>
+        <label id="choose" for="report">Choose flight</label>
+        <select id="report" disabled></select
+        ><button id="next" disabled>Next flight →</button>
       </div>
     </main>
     <footer>
-      Fictional ticket and board updates · No airline connection · This preview uses browser
-      audio
+      <span id="originNote">Public airport board · Browser voice preview</span>
+      <span class="related"
+        >From the maker of
+        <a
+          href="https://apps.apple.com/app/hi-lobby/id6836755042"
+          target="_blank"
+          rel="noreferrer"
+          >hi lobby for iPhone ↗</a
+        >
+        · Scan tickets and track flights. GateBrief is a separate voice prototype.</span
+      >
     </footer>
   </body>
 </html>
