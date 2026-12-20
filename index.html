@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="theme-color" content="#101f32" />
+    <title>GateBrief · Departure desk</title>
+    <link rel="stylesheet" href="./style.css" />
+    <link rel="icon" href="./mark.svg" />
+    <script type="module" src="./app.js"></script>
+  </head>
+  <body>
+    <header>
+      <a href="./" class="brand"
+        ><img src="./mark.svg" width="36" height="36" alt="" />GateBrief</a
+      >
+      <span class="flag">Browser demo</span>
+    </header>
+    <main>
+      <div class="board">
+        <div class="top">
+          <span class="kicker">Sample flight &nbsp; / &nbsp; GB 214</span
+          ><span class="badge">Jan 19</span>
+        </div>
+        <div class="route">
+          <h1><b>JFK</b><small>New York</small></h1>
+          <svg aria-hidden="true" viewBox="0 0 180 48">
+            <path d="M1 24H179" stroke="currentColor" stroke-dasharray="3 6" />
+            <path
+              fill="#c7efaa"
+              d="m81 4 5 0 14 16h12q12 4 0 8h-12L86 44h-5l7-16H74l-6 6h-3l4-10-4-10h3l6 6h14Z"
+            />
+          </svg>
+          <h1><b>LAX</b><small>Los Angeles</small></h1>
+        </div>
+        <div class="data old">
+          <div>
+            <span>Printed departure</span><strong>11:40 PM</strong><span>Tue, Jan 19</span>
+          </div>
+          <div><span>Gate</span><strong>B12</strong><span>Terminal 4</span></div>
+        </div>
+        <div class="cut" aria-hidden="true"></div>
+        <div class="data fresh">
+          <div>
+            <span>Board estimate</span><strong id="time"></strong><span id="day"></span>
+          </div>
+          <div><span>Gate</span><strong id="gate"></strong><span id="terminal"></span></div>
+        </div>
+        <div class="ribbon"><strong id="delay"></strong><span>New York time</span></div>
+      </div>
+      <section>
+        <div class="top">
+          <span class="kicker">Ask GateBrief</span
+          ><button id="sound" aria-pressed="true"><span>Audio on</span></button>
+        </div>
+        <div id="wave" aria-hidden="true"></div>
+        <div class="response" aria-live="polite">
+          <div id="asked"></div>
+          <p id="reply">Did your departure change? Ask about the time or gate.</p>
+        </div>
+        <div class="examples">
+          <button>When do we leave?</button><button>What’s my gate?</button
+          ><button>Can I arrive late?</button><button>Repeat that</button>
+        </div>
+        <form>
+          <button id="mic" title="Speak a question" aria-label="Speak a question" type="button">
+            <svg
+              width="21"
+              height="21"
+              viewBox="0 0 24 24"
+              stroke="currentColor"
+              fill="none"
+              stroke-width="2"
+              aria-hidden="true"
+            >
+              <rect x="9" y="2" width="6" height="13" rx="3" />
+              <path d="M5 10v2a7 7 0 0 0 14 0v-2M12 19v4" />
+            </svg>
+          </button>
+          <input
+            type="text"
+            autocomplete="off"
+            placeholder="Ask in English"
+            aria-label="Question in English"
+            maxlength="350"
+            required
+          /><button class="send">Ask ↗</button>
+        </form>
+        <small id="hint"
+          >Use sample details only. Your browser may send microphone audio to its speech
+          provider.</small
+        >
+      </section>
+      <div class="scenes">
+        <label for="report">Sample report</label>
+        <select id="report"></select
+        ><button id="next">Next report →</button>
+      </div>
+    </main>
+    <footer>
+      Fictional ticket and board updates · No airline connection · This preview uses browser
+      audio
+    </footer>
+  </body>
+</html>
