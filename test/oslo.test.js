@@ -282,3 +282,62 @@ test('An expired estimate never implies actual departure or an active gate', () 
   assert.equal(result.kind, 'invalid')
   assert.equal(result.gate, null)
 })
+
+import { gather, rehearsalPath } from '../lib/rehearsal.js'
+const action = (xml) => new URL(xml.match(/action="([^"]+)"/)[1]).pathname
+const turn = async (path, fields, load = async () => fresh(flight(revised))) => {
+  const m = path.match(rehearsalPath)
+  assert.ok(m)
+  return gather(
+    'https://example.test',
+    m,
+    fields,
+    (s) => s,
+    load,
+    () => now,
+  )
+}
+test('Trial uses only Gather/Say, pins the flight, then returns to fictional scenarios', async () => {
+  const first = await turn('/rehearsal/oslo/change/0', { SpeechResult: 'Z Z 2 1 4' })
+  assert.match(first, /Flight data from Avinor.*25 minutes later/)
+  assert.doesNotMatch(first, /ConversationRelay|<Stream|<Dial|Z Z 2 1 4.*action=/)
+  const second = await turn(action(first), { Digits: '2' })
+  assert.match(second, /B 1 2/)
+  const third = await turn(action(second), { Digits: '9' })
+  assert.match(third, /B 1 2/)
+  const sample = await turn(action(third), { Digits: '*' })
+  assert.match(sample, /sample ticket/)
+  assert.match(await turn(action(sample), { Digits: '8' }), /Avinor/)
+})
+test('Trial ignores another day, changed route, out-of-order updates and outages', async () => {
+  const first = await turn('/rehearsal/oslo/change/0', { Digits: '1' })
+  for (const load of [
+    async () => fresh(flight(revised).replace('BGO', 'SVG')),
+    async () => fresh(flight(revised).replace(original, '2027-01-21T00:40:00Z')),
+    async () =>
+      useBoard(parseBoard(openBoard(flight(revised), '2027-01-20T20:51:00Z'), now), now),
+    async () => {
+      throw Error('outage')
+    },
+  ]) {
+    const xml = await turn(action(first), { Digits: '2' }, load)
+    assert.match(xml, /cannot verify/)
+    assert.doesNotMatch(xml, /B 1 2|B 1 7/)
+  }
+})
+test('Trial URL contains no response text or caller-specific information', async () => {
+  const uncertain = await turn('/rehearsal/oslo/change/0', {
+    SpeechResult: 'I need to update my reservation',
+  })
+  assert.equal(action(uncertain), '/rehearsal/oslo/change/1')
+  const first = await turn(action(uncertain), { Digits: '1' })
+  const cancelled = await turn(action(first), { Digits: '2' }, async () =>
+    useBoard(
+      parseBoard(openBoard(flight('<status code="C"/>'), '2027-01-20T20:59:20Z'), now),
+      now,
+    ),
+  )
+  assert.match(cancelled, /cancelled/)
+  assert.doesNotMatch(cancelled, /B 1 2/)
+  assert.doesNotMatch(await turn('/rehearsal/oslo/change/7', { Digits: '1' }), /Gather/)
+})

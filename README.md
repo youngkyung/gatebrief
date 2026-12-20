@@ -78,7 +78,19 @@ The airport adapter is separately deployable with `npx wrangler deploy --config 
 
 ### Optional trial rehearsal
 
-Twilio's [trial guide](https://www.twilio.com/docs/usage/trials/try-out-voice) limits calls to verified numbers and blocks ConversationRelay and Stream. If custom inbound TwiML is available, setting `TRIAL_REHEARSAL=1` enables a separate, fixture-only Gather/Say rehearsal on the signed endpoint `/rehearsal/0/change/0`. Use your assigned trial number and an inbound POST. In the custom TwiML editor, a possible first step is `<Response><Gather input="speech dtmf" numDigits="1" method="POST" action="https://YOUR-HOST/rehearsal/0/change/0"><Say>Sample flight. Ask about departure or press one.</Say></Gather></Response>`. Each reply carries only a scenario, a topic and a turn index in the next URL. It stops after eight turns. The full contest phone flow requires ConversationRelay.
+Twilio's [trial guide](https://www.twilio.com/docs/usage/trials/try-out-voice) limits calls to verified numbers and blocks ConversationRelay and Stream. If custom inbound TwiML is available, set `TRIAL_REHEARSAL=1` to enable the signed, turn-based Gather/Say handler. It accepts up to eight turns. Use the linked Oslo board alongside the call. A trial rehearsal cannot establish that judges can dial in.
+
+Use the assigned trial number and an inbound POST. The custom TwiML editor can start the call with this example after substituting the deployed host.
+
+```xml
+<Response>
+  <Gather input="speech dtmf" numDigits="1" method="POST" action="https://YOUR-HOST/rehearsal/oslo/change/0">
+    <Say>GateBrief. Flight data from Avinor. Say a flight code from the Oslo board or press one. For a fictional case, press star.</Say>
+  </Gather>
+</Response>
+```
+
+The action URL holds the public flight code, destination, scheduled time, board timestamp, topic and turn number. The handler checks the exact flight and drops older reports. It never includes the caller's speech or phone number in the action URL. Use `/rehearsal/0/change/0` to start with practice cases. Press 8 to return to Oslo.
 
 ### Optional single-flight feed
 
