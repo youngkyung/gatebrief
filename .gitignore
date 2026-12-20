@@ -1,0 +1,10 @@
+node_modules/
+.wrangler/
+.dev.vars*
+.env*
+*.log
+*.pem
+*.key
+*.mp4
+.DS_Store
+coverage/
