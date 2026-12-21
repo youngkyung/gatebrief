@@ -31,6 +31,16 @@ function phoneRequest(origin = env.PUBLIC_ORIGIN, body = fields, sig = sign('/vo
 }
 test('No phone credentials returns 503', async () =>
   assert.equal((await handler.fetch(phoneRequest(), {})).status, 503))
+test('The phone line both stops speaking and receives speech or keypad interruptions', async () => {
+  for (const OSLO_LIVE of ['0', '1']) {
+    const res = await handler.fetch(phoneRequest(), { ...env, OSLO_LIVE })
+    assert.equal(res.status, 200)
+    const tag = (await res.text()).match(/<ConversationRelay\b[^>]*>/)?.[0]
+    assert.match(tag, /\binterruptible="any"/)
+    assert.match(tag, /\breportInputDuringAgentSpeech="any"/)
+    assert.match(tag, /\bdtmfDetection="true"/)
+  }
+})
 test('Reject wrong number, modified body, wrong host, missing and invalid signatures', async () => {
   for (const req of [
     phoneRequest(undefined, { ...fields, To: '+12025550100' }),
@@ -100,6 +110,8 @@ test(
     )
     say({ type: 'interrupt' })
     await ask({ type: 'dtmf', digit: '2' }, /B 1 7/)
+    say({ type: 'interrupt' })
+    await ask({ type: 'prompt', voicePrompt: 'Read my ticket', last: true }, /B 1 2/)
     await ask({ type: 'prompt', voicePrompt: 'next report', last: true }, /10 minutes later/)
     await ask({ type: 'dtmf', digit: '2' }, /C 4/)
     await ask({ type: 'dtmf', digit: '3' }, /B 1 2/)

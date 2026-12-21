@@ -73,7 +73,8 @@ export default {
       const xml =
         '<?xml version="1.0" encoding="UTF-8"?><Response><Connect><ConversationRelay url="' +
         socket +
-        '" language="en-US" dtmfDetection="true" interruptible="any" welcomeGreeting="' +
+        '" language="en-US" dtmfDetection="true" interruptible="any"' +
+        ' reportInputDuringAgentSpeech="any" welcomeGreeting="' +
         escapeXml(config.greeting) +
         '"/></Connect><Hangup/></Response>'
       return response(200, xml, 'text/xml')
